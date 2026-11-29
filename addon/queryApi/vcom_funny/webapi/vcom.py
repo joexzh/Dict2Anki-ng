@@ -132,6 +132,11 @@ def parse_word_area(soup: BeautifulSoup, ret: VCOMWord):
     if word_area_tag is None:
         raise LookupError('can not find word_area')
 
+    # try to find US pronunciation in class header-container first
+    # example: evenfall
+    if audio_tag := word_area_tag.select_one('.header-container .audio[data-audio]'):
+        ret['pron_audio_us'] = audio_url.format(audio_tag['data-audio'])
+
     ipa_tags = word_area_tag.select('.ipa-section .ipa-with-audio')
 
     for ipa_tag in ipa_tags:
