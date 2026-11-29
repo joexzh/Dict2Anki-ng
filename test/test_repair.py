@@ -160,7 +160,7 @@ def test_query(
         monkeypatch.setattr(misc, 'mv_file', helper.MockCallable(return_value=False))
 
     w: Windows = w_mock()
-    r = w.repair
+    r = repair.Repair(w, w.repairTab)
     model = r._model
     qtbot.addWidget(w)
 
@@ -176,16 +176,16 @@ def test_query(
 
     monkeypatch.setattr(r, '_checkLoginState', lambda *args, **kwargs: True)
 
-    w.repairDefCB.setChecked(True)
-    w.repairPhraseCB.setChecked(True)
-    w.repairSentenceCB.setChecked(True)
-    w.repairImgCB.setChecked(True)
-    w.repairAmEPhoneticCB.setChecked(True)
-    w.repairBrEPhoneticCB.setChecked(True)
-    w.repairAmEPronCB.setChecked(True)
-    w.repairBrEPronCB.setChecked(True)
+    r.repairDefCB.setChecked(True)
+    r.repairPhraseCB.setChecked(True)
+    r.repairSentenceCB.setChecked(True)
+    r.repairImgCB.setChecked(True)
+    r.repairAmEPhoneticCB.setChecked(True)
+    r.repairBrEPhoneticCB.setChecked(True)
+    r.repairAmEPronCB.setChecked(True)
+    r.repairBrEPronCB.setChecked(True)
 
-    w.repairBtn.click()
+    r.repairBtn.click()
 
     def check_show_critical():
         assert aqt.utils.show_critical.called  # type: ignore

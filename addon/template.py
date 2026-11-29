@@ -51,11 +51,14 @@ def create_disk_models(db_model: DbModel, id_after: int = 0) -> list[DiskModel]:
     return models
 
 
-class Template(QWidget, Ui_tplForm):
-    def __init__(self, parent=None):
+class Template(QObject, Ui_tplForm):
+    "need to inherit QObject as an EventFilter object"
+
+    def __init__(self, parent: QWidget):
         super().__init__(parent)
+        self.setupUi(parent)
+        self.container = parent
         self._previewer: T.Union[None, PreviewDialog] = None
-        self.setupUi(self)
         self.plainEditText.installEventFilter(self)
 
         self._db_model = DbModel(0)
@@ -75,7 +78,7 @@ class Template(QWidget, Ui_tplForm):
             self._tpl_id_model_map[model.id()] = model
             # create radio button for disk template model
             index += 1
-            btn = QRadioButton(model.name(), self)
+            btn = QRadioButton(model.name(), self.container)
             self.tplSetLayout.insertWidget(index, btn)
             self.tplButtonGroup.addButton(btn, model.id())
 
@@ -194,16 +197,16 @@ class Template(QWidget, Ui_tplForm):
         self._update_model_part()
         try:
             self.selected_model().save()
-            aqt.utils.tooltip('保存成功', parent=self)
+            aqt.utils.tooltip('保存成功', parent=self.container)
         except CardTypeError as e:
             logger.exception('Fail to save card!')
-            aqt.utils.show_critical(str(e), parent=self, textFormat=Qt.TextFormat.AutoText)
+            aqt.utils.show_critical(str(e), parent=self.container, textFormat=Qt.TextFormat.AutoText)
 
     def preview(self):
         if self._previewer is None:
             model = self.selected_model()
             note = noteManager.create_sample_note(model.get_front(), model.get_back(), model.get_css())
-            self._previewer = PreviewDialog(note, self)
+            self._previewer = PreviewDialog(note, parent=self.container)
             self._previewer.finished.connect(self._on_previewer_close)
             self._previewer.show()
         self._previewer.raise_()

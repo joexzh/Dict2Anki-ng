@@ -7,10 +7,12 @@ import typing as T
 import anki.errors
 import aqt
 import aqt.utils
+from aqt import Qt, QWidget
 
 from . import _typing as _T
 from . import adv_conf, dictionary, noteManager, queryApi, workers
 from . import constants as C
+from .UIForm.repair import Ui_repairForm
 
 if T.TYPE_CHECKING:
     from .addonWindow import Windows
@@ -80,8 +82,10 @@ class RepairModel:
         self.note_stats = Stats()
 
 
-class Repair:
-    def __init__(self, windows: Windows):
+class Repair(Ui_repairForm):
+    def __init__(self, windows: Windows, parent: QWidget):
+        self.setupUi(parent)
+        self.container = parent
         self._w = windows
         self._model = RepairModel()
         self._register_model_events(self._model)
@@ -93,29 +97,34 @@ class Repair:
 
     def _listen_ui_events(self):
         def _on_press():
-            text = self._w.repairFilterLineEdit.text()
+            text = self.repairFilterLineEdit.text()
             try:
                 note_ids = noteManager.get_note_ids(self._w.conf.deck, text)
-                self._w.repairFilterLabel.setText(str(len(note_ids)))
+                self.repairFilterLabel.setText(str(len(note_ids)))
             except anki.errors.SearchError as e:
                 # defer showing dialog to detach from current press event
-                aqt.QTimer.singleShot(0, lambda e=e: aqt.utils.show_critical(str(e), parent=self._w))
+                aqt.QTimer.singleShot(
+                    0,
+                    lambda e=e: aqt.utils.show_warning(
+                        str(e), parent=self.container, textFormat=Qt.TextFormat.MarkdownText
+                    ),
+                )
 
-        self._w.repairFilterLineEdit.returnPressed.connect(_on_press)
-        self._w.repairBtn.clicked.connect(self._on_repairBtnClick)
+        self.repairFilterLineEdit.returnPressed.connect(_on_press)
+        self.repairBtn.clicked.connect(self._on_repairBtnClick)
 
     def _register_model_events(self, model: RepairModel):
         def update_label_note_reset(stats: Stats):
-            self._w.repairProgressNoteLabel.setText(f'等待更新笔记，总数：{stats.total} . . . ')
+            self.repairProgressNoteLabel.setText(f'等待更新笔记，总数：{stats.total} . . . ')
 
         def update_label_note(stats: Stats):
-            self._w.repairProgressNoteLabel.setText(f'笔记更新完成：总数 {stats.total}，标记 {stats.fail_cnt}')
+            self.repairProgressNoteLabel.setText(f'笔记更新完成：总数 {stats.total}，标记 {stats.fail_cnt}')
 
         model.note_stats.listen('reset', update_label_note_reset)
         model.note_stats.listen('fail_cnt', update_label_note)
 
         def update_label_query(stats: Stats):
-            self._w.repairProgressQueryLabel.setText(
+            self.repairProgressQueryLabel.setText(
                 f'检查笔记：{stats.success_cnt + stats.fail_cnt} / {stats.total}，成功：{stats.success_cnt}，失败：{stats.fail_cnt} . . . '
             )
 
@@ -124,9 +133,7 @@ class Repair:
         model.query_stats.listen('incFailCnt', update_label_query)
 
         def update_label_audio(stats: Stats):
-            self._w.repairProgressAudioLabel.setText(
-                f'下载发音：成功：{stats.success_cnt}，失败：{stats.fail_cnt} . . . '
-            )
+            self.repairProgressAudioLabel.setText(f'下载发音：成功：{stats.success_cnt}，失败：{stats.fail_cnt} . . . ')
 
         model.audio_stats.listen('reset', update_label_audio)
         model.audio_stats.listen('incSuccessCnt', update_label_audio)
@@ -169,38 +176,38 @@ class Repair:
         label.setText(msg)
 
     def _enable_ui(self, b):
-        self._w.repairBtn.setEnabled(b)
-        self._w.repairCBGroupBox.setEnabled(b)
+        self.repairBtn.setEnabled(b)
+        self.repairCBGroupBox.setEnabled(b)
         self._w.resetProgressBar(1)
 
     def _get_selected_field_set(self):
         selected_field_set: set[str] = set()
 
-        if self._w.repairDefCB.isChecked():
+        if self.repairDefCB.isChecked():
             selected_field_set.add(C.F_DEFINITION)
 
-        if self._w.repairEtymCB.isChecked():
+        if self.repairEtymCB.isChecked():
             selected_field_set.add(C.F_ETYM)
 
-        if self._w.repairSentenceCB.isChecked():
+        if self.repairSentenceCB.isChecked():
             selected_field_set.add(C.F_SENTENCE)
 
-        if self._w.repairPhraseCB.isChecked():
+        if self.repairPhraseCB.isChecked():
             selected_field_set.add(C.F_PHRASE)
 
-        if self._w.repairImgCB.isChecked():
+        if self.repairImgCB.isChecked():
             selected_field_set.add(C.F_IMAGE)
 
-        if self._w.repairBrEPhoneticCB.isChecked():
+        if self.repairBrEPhoneticCB.isChecked():
             selected_field_set.add(C.F_BREPHONETIC)
 
-        if self._w.repairAmEPhoneticCB.isChecked():
+        if self.repairAmEPhoneticCB.isChecked():
             selected_field_set.add(C.F_AMEPHONETIC)
 
-        if self._w.repairBrEPronCB.isChecked():
+        if self.repairBrEPronCB.isChecked():
             selected_field_set.add(C.F_BREPRON)
 
-        if self._w.repairAmEPronCB.isChecked():
+        if self.repairAmEPronCB.isChecked():
             selected_field_set.add(C.F_AMEPRON)
 
         return selected_field_set
@@ -209,7 +216,7 @@ class Repair:
         selected_field_set = self._get_selected_field_set()
 
         if not selected_field_set:
-            aqt.utils.showInfo('请选择要修复的字段', parent=self._w)
+            aqt.utils.showInfo('请选择要修复的字段', parent=self.container)
             return
 
         selected_ast_dict_tuple = {
@@ -218,30 +225,30 @@ class Repair:
 
         ast_dict, errmsg = adv_conf.ensure_ast_dict_errmsg_for_ui(selected_ast_dict_tuple)
         if errmsg:
-            aqt.utils.show_critical(errmsg, parent=self._w)
+            aqt.utils.show_critical(errmsg, parent=self.container)
             return
 
         if not self._w.conf.advanced_enabled and not self._checkLoginState():
-            self._writeLogAndLabel('请在登录后重试', self._w.repairProgressNoteLabel)
+            self._writeLogAndLabel('请在登录后重试', self.repairProgressNoteLabel)
             return
 
         _logger.info(self._w.conf.print())
-        if not aqt.utils.askUser(f'{self._warning()}可能要花费较长时间，是否继续?', parent=self._w):
+        if not aqt.utils.askUser(f'{self._warning()}可能要花费较长时间，是否继续?', parent=self.container):
             return
 
         self._ensured_selected_dict = ast_dict
 
-        self._w.repairProgressQueryLabel.clear()
-        self._w.repairProgressAudioLabel.clear()
+        self.repairProgressQueryLabel.clear()
+        self.repairProgressAudioLabel.clear()
 
         try:
-            self._notes = list(noteManager.getNotesByDeckName(self._w.conf.deck, self._w.repairFilterLineEdit.text()))
+            self._notes = list(noteManager.getNotesByDeckName(self._w.conf.deck, self.repairFilterLineEdit.text()))
         except anki.errors.SearchError as e:
-            aqt.utils.show_critical(str(e), parent=self._w)
+            aqt.utils.show_warning(str(e), parent=self.container, textFormat=Qt.TextFormat.MarkdownText)
             return
 
         if len(self._notes) == 0:
-            self._writeLogAndLabel('没有要更新的笔记', self._w.repairProgressNoteLabel)
+            self._writeLogAndLabel('没有要更新的笔记', self.repairProgressNoteLabel)
             return
 
         self._enable_ui(False)
@@ -249,7 +256,7 @@ class Repair:
         self._queryWords(self._notes)
 
     def _checkLoginState(self) -> bool:
-        self._writeLogAndLabel('正在检查登录信息 . . .', self._w.repairProgressNoteLabel)
+        self._writeLogAndLabel('正在检查登录信息 . . .', self.repairProgressNoteLabel)
         currentApi = self._w.get_current_api()
         currentDict = self._w.get_current_dict()
 
@@ -280,7 +287,9 @@ class Repair:
         self._model.query_stats.reset(len(row_words))
         self._model.audio_stats.reset(0)
 
-        worker = workers.ApiASTWorker(row_words, self._ensured_selected_dict, self._w.conf.congest, parent=self._w)
+        worker = workers.ApiASTWorker(
+            row_words, self._ensured_selected_dict, self._w.conf.congest, parent=self.container
+        )
         worker.rowSuccess.connect(self._on_queryRowSuccess)
         worker.rowFail.connect(self._on_queryRowFail)
         worker.done.connect(self._on_queryDone)

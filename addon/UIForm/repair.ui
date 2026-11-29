@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>repairForm</class>
+ <widget class="QWidget" name="repairForm">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>600</width>
+    <height>549</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QGridLayout" name="gridLayout">
+   <item row="5" column="1">
+    <widget class="QLineEdit" name="repairFilterLineEdit">
+     <property name="inputMask">
+      <string/>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="placeholderText">
+      <string>本地笔记筛选，按回车预览数量</string>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="2">
+    <widget class="QLabel" name="repairFilterLabel">
+     <property name="text">
+      <string/>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1" colspan="2">
+    <widget class="QGroupBox" name="repairCBGroupBox">
+     <property name="title">
+      <string>修复字段</string>
+     </property>
+     <layout class="QGridLayout" name="gridLayout_5">
+      <item row="0" column="0">
+       <widget class="QCheckBox" name="repairDefCB">
+        <property name="text">
+         <string>释义</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="2">
+       <widget class="QCheckBox" name="repairSentenceCB">
+        <property name="text">
+         <string>例句</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QCheckBox" name="repairEtymCB">
+        <property name="text">
+         <string>词源</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QCheckBox" name="repairBrEPhoneticCB">
+        <property name="text">
+         <string>英式音标</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="4">
+       <widget class="QCheckBox" name="repairImgCB">
+        <property name="text">
+         <string>图片</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QCheckBox" name="repairAmEPhoneticCB">
+        <property name="text">
+         <string>美式音标</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="3">
+       <widget class="QCheckBox" name="repairPhraseCB">
+        <property name="text">
+         <string>短语</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="2">
+       <widget class="QCheckBox" name="repairBrEPronCB">
+        <property name="text">
+         <string>英式发音</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="3">
+       <widget class="QCheckBox" name="repairAmEPronCB">
+        <property name="text">
+         <string>美式发音</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="1" column="1" colspan="2">
+    <widget class="QGroupBox" name="repairProgressGroupBox">
+     <property name="title">
+      <string>进度</string>
+     </property>
+     <property name="flat">
+      <bool>false</bool>
+     </property>
+     <layout class="QGridLayout" name="gridLayout_7">
+      <item row="0" column="0">
+       <widget class="QLabel" name="repairProgressNoteLabel"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="repairProgressQueryLabel"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="repairProgressAudioLabel"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item row="0" column="1" colspan="2">
+    <widget class="QLabel" name="repairIntroLabel">
+     <property name="text">
+      <string>### 修复笔记中的字段
+
+- 若字段在【设置-默认设置】未勾选，并在【修复字段】勾选，则字段内容会被**清空**，请谨慎使用
+- 字段会被忽略的情况：①没有在【修复字段】勾选；②没有应用最新模板；③查询结果为空
+- 数量较多时可能触发API限流，导致查询失败或返回错误结果</string>
+     </property>
+     <property name="textFormat">
+      <enum>Qt::TextFormat::MarkdownText</enum>
+     </property>
+    </widget>
+   </item>
+   <item row="9" column="1" colspan="2">
+    <widget class="QPushButton" name="repairBtn">
+     <property name="text">
+      <string>开始修复</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>repairFilterLineEdit</tabstop>
+  <tabstop>repairBtn</tabstop>
+  <tabstop>repairDefCB</tabstop>
+  <tabstop>repairEtymCB</tabstop>
+  <tabstop>repairSentenceCB</tabstop>
+  <tabstop>repairPhraseCB</tabstop>
+  <tabstop>repairImgCB</tabstop>
+  <tabstop>repairBrEPhoneticCB</tabstop>
+  <tabstop>repairAmEPhoneticCB</tabstop>
+  <tabstop>repairBrEPronCB</tabstop>
+  <tabstop>repairAmEPronCB</tabstop>
+ </tabstops>
+ <resources/>
+ <connections/>
+</ui>

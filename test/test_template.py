@@ -1,5 +1,5 @@
 import pytest
-from aqt import Qt
+from aqt import QWidget
 from pytest import MonkeyPatch as MP
 from pytestqt.qtbot import QtBot
 
@@ -187,8 +187,9 @@ def test_template_save(qtbot: QtBot, monkeypatch: MP):
     """
     mock_helper.mock_aqt_utils(monkeypatch)  # mock save tooltip
 
-    template = Template()
-    qtbot.addWidget(template)
+    widget = QWidget()
+    template = Template(widget)
+    qtbot.addWidget(widget)
     default_model = template._tpl_id_model_map[1]
     assert isinstance(default_model, DiskModel)
     savebtn = template.saveButton

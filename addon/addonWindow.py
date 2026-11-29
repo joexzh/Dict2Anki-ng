@@ -21,7 +21,7 @@ from aqt import (
     pyqtSlot,
 )
 
-from . import adv_conf, conf_model, misc, noteManager, template
+from . import adv_conf, conf_model, misc, noteManager, repair, template
 from . import constants as C
 from ._typing import AbstractDictionary, AbstractQueryAPI, QueryWordData
 from .conf_controller import ConfCtl
@@ -29,7 +29,6 @@ from .dictionary import dictionaries
 from .logger import Handler
 from .loginDialog import LoginDialog
 from .queryApi import apis
-from .repair import Repair
 from .UIForm import (
     icons_rc,  # noqa: F401
     main_ui,
@@ -61,7 +60,6 @@ class Windows(QDialog, main_ui.Ui_Dialog):
         self.init_ui()
         self.setupLogger()
         self.listen_ui_events()
-        self.repair = Repair(self)
         # self.checkUpdate() # disable temporarily
         # self.__dev() # 以备调试时使用
 
@@ -80,15 +78,14 @@ class Windows(QDialog, main_ui.Ui_Dialog):
         self.needDeleteWordsView = NeedDeleteWordsView(self.needDeleteCheckBox, self.needDeleteWordListWidget)
         ConfCtl.init_ui(self, self.conf)
 
-    def init_tpl_ui(self):
-        layout = QVBoxLayout(self.tplTab)
-        layout.addWidget(template.Template(self.tplTab))
-
     def listen_ui_events(self):
         def on_tab_change(_index: int):
             if self.tabWidget.currentWidget() == self.tplTab and not self.tplTab.layout():
-                # lazy load when first click on tplTab
-                self.init_tpl_ui()
+                # lazy load tplTab
+                template.Template(self.tplTab)
+            elif self.tabWidget.currentWidget() == self.repairTab and not self.repairTab.layout():
+                # lazy load repairTab
+                repair.Repair(self, self.repairTab)
 
         self.tabWidget.currentChanged.connect(on_tab_change)
 
